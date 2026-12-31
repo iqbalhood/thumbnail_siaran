@@ -329,19 +329,6 @@ export default function GeneratorPage() {
     userPermissions
   );
 
-  // Ensure current selected dialog is always within accessible dialogs
-  useEffect(() => {
-    if (accessibleDialogs.length > 0) {
-      const isAccessible = accessibleDialogs.some((d) => d.id === selectedDialogId);
-      if (!isAccessible) {
-        const fallback = accessibleDialogs[0];
-        setSelectedDialogId(fallback.id);
-        setEventName(fallback.name);
-        applyDialogSettings(fallback.id, fallback.name);
-      }
-    }
-  }, [accessibleDialogs, selectedDialogId]);
-
   // Active style config displayed in the left panel controls based on editTarget
   const activeStyle: FormatStyleConfig = editTarget === 'poster' ? posterConfig : youtubeConfig;
 
@@ -455,6 +442,7 @@ export default function GeneratorPage() {
   const handleSelectDialog = (dialogId: string, dialogName: string) => {
     setIsLoadingConfig(true);
     setLoadingDialogId(dialogId);
+    window.history.replaceState(window.history.state, '', '?dialog=' + encodeURIComponent(dialogId));
     setSelectedDialogId(dialogId);
     setEventName(dialogName);
 
@@ -486,16 +474,26 @@ export default function GeneratorPage() {
     }
   }, [selectedDialogId, allPresenters]);
 
+  const [loadFailed, setLoadFailed] = useState(false);
   const fetchInitialData = async () => {
+    const requestedDialogId = new URLSearchParams(window.location.search).get('dialog');
+    if (!requestedDialogId) {
+      window.location.replace('/generator');
+      return;
+    }
+    setLoadFailed(false);
     setIsLoading(true);
     try {
       const [dRes, pRes, sRes, bRes] = await Promise.all([
         supabase.from('dialogs').select('*').order('name'),
         supabase.from('presenters').select('*').order('name'),
         supabase.from('speakers').select('*').order('full_name'),
-        supabase.from('branding_settings').select('*').single(),
+        supabase.from('branding_settings').select('*').maybeSingle(),
       ]);
 
+      if (dRes.error || bRes.error) {
+        throw dRes.error || bRes.error;
+      }
       const fetchedDialogs = (dRes.data || []) as any[];
       const fetchedPresenters = (pRes.data || []) as any[];
 
@@ -520,6 +518,7 @@ export default function GeneratorPage() {
         console.warn('Auth user fetch note:', authErr);
       }
 
+      if (!fetchedUser) throw new Error('Sesi pengguna tidak tersedia');
       const initialPermissions = extractUserPermissions(bRes.data);
       const userAccessibleDialogs = filterDialogsForUser(
         fetchedDialogs,
@@ -528,29 +527,23 @@ export default function GeneratorPage() {
         initialPermissions
       );
 
-      // Check if URL has ?dialog=<id> query param (from Settings page)
-      const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-      const requestedDialogId = urlParams?.get('dialog');
-
-      if (userAccessibleDialogs.length > 0) {
-        const targetDialog =
-          (requestedDialogId && userAccessibleDialogs.find((d) => d.id === requestedDialogId || d.name === requestedDialogId)) ||
-          userAccessibleDialogs[0];
-        setSelectedDialogId(targetDialog.id);
-        setEventName(targetDialog.name);
-        applyDialogSettings(
-          targetDialog.id,
-          targetDialog.name,
-          (bRes.data as any)?.thumbnail_settings,
-          fetchedDialogs
-        );
+      const targetDialog = userAccessibleDialogs.find(
+        (d) => d.id === requestedDialogId || d.name === requestedDialogId
+      );
+      if (!targetDialog) {
+        window.location.replace('/generator');
+        return;
       }
-
-      // If no dialogs exist yet, fallback to first presenter
-      if (fetchedDialogs.length === 0 && fetchedPresenters.length > 0) {
-        setSelectedPresenterId(fetchedPresenters[0].id);
-      }
+      setSelectedDialogId(targetDialog.id);
+      setEventName(targetDialog.name);
+      applyDialogSettings(
+        targetDialog.id,
+        targetDialog.name,
+        (bRes.data as any)?.thumbnail_settings,
+        fetchedDialogs
+      );
     } catch (error) {
+      setLoadFailed(true);
       console.error('Error fetching generator data:', error);
     } finally {
       setIsLoading(false);
@@ -1065,7 +1058,17 @@ export default function GeneratorPage() {
     </div>
   );
 
-  if (isLoading) {
+  if (loadFailed) {
+    return (
+      <main className="p-6 text-center text-lg">
+        <p role="alert">Data dialog gagal dimuat.</p>
+        <button className="p-4 font-bold" onClick={fetchInitialData}>Coba lagi</button>
+        <a className="inline-block p-4 underline" href="/generator">Pilih dialog lain</a>
+      </main>
+    );
+  }
+
+  if (isLoading || !selectedDialogId) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[500px] gap-4">
         <Loader2 className="animate-spin text-orange-500" size={40} />
