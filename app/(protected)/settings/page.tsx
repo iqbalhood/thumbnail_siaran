@@ -890,7 +890,7 @@ export default function SettingsPage() {
                         </button>
                       )}
                       <a
-                        href={`/generator?dialog=${encodeURIComponent(d.id)}`}
+                        href={`/generator/lengkap?dialog=${encodeURIComponent(d.id)}`}
                         className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-orange-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
                       >
                         <LayoutGrid size={12} />
