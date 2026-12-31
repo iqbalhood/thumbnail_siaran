@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { checkIsUserAdmin } from '@/lib/auth/admin';
-import { LayoutGrid, Users, Settings, LogOut, Radio, ShieldCheck } from 'lucide-react';
+import { Home, ArrowLeft, Users, Settings, LogOut, Radio, ShieldCheck } from 'lucide-react';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -23,8 +23,7 @@ export default function Navbar() {
         ]);
         const user = authData?.user || null;
         const bObj = bData as any;
-        const customAdmins =
-          bObj?.admin_emails || bObj?.thumbnail_settings?.admin_emails || [];
+        const customAdmins = bObj?.admin_emails || bObj?.thumbnail_settings?.admin_emails || [];
         if (isMounted) {
           setIsAdmin(checkIsUserAdmin(user, customAdmins));
         }
@@ -44,8 +43,9 @@ export default function Navbar() {
     router.refresh();
   };
 
+  const inEditor = pathname === '/generator/lengkap';
   const navItems = [
-    { name: 'Generator', href: '/generator', icon: LayoutGrid },
+    { name: 'Beranda', href: '/generator', icon: inEditor ? ArrowLeft : Home },
     { name: 'Pembicara', href: '/speakers', icon: Users },
     ...(isAdmin
       ? [{ name: 'User Management', shortName: 'Users', href: '/users', icon: ShieldCheck }]
@@ -54,39 +54,53 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-xs">
+    <nav
+      aria-label="Navigasi utama"
+      className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-xs"
+    >
       <div className="max-w-7xl mx-auto px-1.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-2">
         {/* Logo Section */}
-        <div className="hidden sm:flex items-center gap-3 shrink-0">
+        <Link
+          href="/generator"
+          aria-label="Beranda RRI"
+          className="hidden lg:flex items-center gap-3 shrink-0"
+        >
           <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center shadow-md shadow-orange-500/20">
             <Radio className="text-white" size={18} />
           </div>
           <div className="hidden sm:block">
-            <h1 className="text-sm font-bold text-slate-900 leading-tight">
-              Thumbnail Generator
-            </h1>
+            <p className="text-sm font-bold text-slate-900 leading-tight">Thumbnail Generator</p>
             <p className="text-[10px] text-slate-400 font-medium tracking-wide uppercase">
               RRI PRO 1 Banda Aceh
             </p>
           </div>
-        </div>
+        </Link>
 
         {/* Navigation Tabs (Unified for Mobile & Desktop) */}
-        <div className="flex min-w-0 overflow-x-auto items-center gap-0.5 sm:gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60">
+        <div className="flex min-w-0 overflow-x-auto items-center gap-0 min-[355px]:gap-0.5 sm:gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+            const isActive = pathname === item.href;
+            const backHome = inEditor && item.href === '/generator';
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex shrink-0 items-center gap-1.5 px-1.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-xs md:text-sm font-semibold transition-all ${
-                  isActive
-                    ? 'bg-white text-orange-600 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={backHome ? 'Kembali ke Beranda' : item.name}
+                className={`flex shrink-0 min-h-11 items-center gap-1 sm:gap-1.5 px-1 min-[355px]:px-1.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-xs md:text-sm font-semibold ${
+                  backHome
+                    ? 'bg-orange-100 text-orange-900'
+                    : isActive
+                      ? 'bg-white text-orange-700 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                <Icon size={14} className="hidden sm:block shrink-0" />
+                <Icon
+                  size={16}
+                  aria-hidden="true"
+                  className={backHome ? 'shrink-0' : 'hidden sm:block shrink-0'}
+                />
                 {item.shortName ? (
                   <>
                     <span className="hidden md:inline">{item.name}</span>
@@ -104,7 +118,9 @@ export default function Navbar() {
         <div className="flex items-center shrink-0">
           <Button
             onClick={handleLogout}
-            className="text-slate-500 hover:text-red-600 hover:bg-red-50 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg transition-colors group"
+            aria-label="Keluar"
+            size="icon"
+            className="min-w-11 min-h-11 md:w-auto md:px-3 text-white hover:bg-slate-700 rounded-lg group"
             title="Keluar"
           >
             <LogOut size={17} className="md:mr-2 group-hover:translate-x-0.5 transition-transform" />

@@ -8,8 +8,7 @@ import { LogoUpload } from '@/components/settings/LogoUpload';
 import { PresenterCard } from '@/components/settings/PresenterCard';
 import { PresenterForm } from '@/components/settings/PresenterForm';
 import { DialogForm } from '@/components/settings/DialogForm';
-import { AdminEmailsManager } from '@/components/settings/AdminEmailsManager';
-import { UserManagement } from '@/components/settings/UserManagement';
+import Link from 'next/link';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -19,7 +18,6 @@ import { Loader2, Plus, Settings as SettingsIcon, ExternalLink, Info, Mic2, Edit
 
 export default function SettingsPage() {
   const [branding, setBranding] = useState<any>(null);
-  const [currentUser, setCurrentUser] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [presenters, setPresenters] = useState<any[]>([]);
   const [dialogs, setDialogs] = useState<any[]>([]);
@@ -52,7 +50,6 @@ export default function SettingsPage() {
       try {
         const { data: authData } = await supabase.auth.getUser();
         const user = authData?.user || null;
-        setCurrentUser(user);
         const bObj = bData as any;
         const customAdmins =
           bObj?.admin_emails || bObj?.thumbnail_settings?.admin_emails || [];
@@ -980,71 +977,28 @@ export default function SettingsPage() {
         )}
       </section>
 
-      {/* E. Panel User Management & Hak Akses Dialog */}
       {isAdmin && (
-        <UserManagement
-          branding={branding}
-          dialogs={dialogs}
-          currentUser={currentUser}
-          adminEmails={branding?.admin_emails || branding?.thumbnail_settings?.admin_emails || []}
-          onUpdated={(updatedPermissions) => {
-            setBranding((prev: any) => ({
-              ...prev,
-              user_permissions: updatedPermissions,
-              thumbnail_settings: {
-                ...(prev?.thumbnail_settings || {}),
-                user_permissions: updatedPermissions,
-              },
-            }));
-          }}
-        />
-      )}
-
-      {/* F. Panel Administrator — Kelola Email Admin */}
-      <AdminEmailsManager
-        branding={branding}
-        currentUser={currentUser}
-        onUpdated={(updatedEmails) => {
-          setBranding((prev: any) => ({
-            ...prev,
-            admin_emails: updatedEmails,
-            thumbnail_settings: {
-              ...(prev?.thumbnail_settings || {}),
-              admin_emails: updatedEmails,
-            },
-          }));
-          if (currentUser) {
-            setIsAdmin(checkIsUserAdmin(currentUser, updatedEmails));
-          }
-        }}
-      />
-
-      {/* G. Admin Accounts Info (Supabase Auth Info) */}
-      <section className="bg-slate-900 rounded-2xl p-8 text-white relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-          <SettingsIcon size={120} />
-        </div>
-        <div className="max-w-md space-y-4 relative z-10">
-          <div className="flex items-center gap-2 text-orange-400">
-            <Info size={18} />
-            <h2 className="font-bold uppercase tracking-wider text-xs">Informasi Akun Admin</h2>
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+            <ShieldCheck size={20} className="text-orange-500" aria-hidden="true" />
+            Pengguna
+          </h2>
+          <div className="flex flex-wrap items-center gap-x-6">
+            <Link href="/users" className="inline-flex min-h-12 items-center font-semibold text-orange-800 hover:underline">
+              Kelola peran dan akses dialog
+            </Link>
+            <a
+              href="https://supabase.com/dashboard/project/qttheourjrhwbmycvohb/auth/users"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center gap-2 text-sm text-slate-700 hover:underline"
+            >
+              Kelola akun di Supabase
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
           </div>
-          <h3 className="text-xl font-bold">Kelola Akun di Dashboard Supabase</h3>
-          <p className="text-slate-400 text-sm leading-relaxed">
-            Untuk menambah, menghapus admin, atau mengubah password, silakan gunakan menu 
-            <strong> Authentication</strong> di dashboard Supabase.
-          </p>
-          <a
-            href="https://supabase.com/dashboard/project/qttheourjrhwbmycvohb/auth/users"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg text-sm font-semibold transition-colors border border-white/10"
-          >
-            Buka Supabase Dashboard
-            <ExternalLink size={14} />
-          </a>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Presenter Modal */}
       <Modal

@@ -9,11 +9,11 @@ export const config = {
   matcher: [
     /*
      * Only run middleware on routes that need auth protection:
-     * - /generator, /speakers, /settings (protected routes)
+     * - /generator, /speakers, /settings, /users (protected routes)
      * - /login (for redirect if already logged in)
      * Exclude static assets, API routes, and public pages
      * to avoid MIDDLEWARE_INVOCATION_TIMEOUT on Vercel.
      */
-    '/(generator|speakers|settings|login)(.*)',
+    '/(generator|speakers|settings|users|login)(.*)',
   ],
 };

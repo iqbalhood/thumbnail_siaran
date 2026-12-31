@@ -46,7 +46,8 @@ export async function updateSession(request: NextRequest) {
   // Route protection logic
   const isProtectedPath = request.nextUrl.pathname.startsWith('/generator') ||
                          request.nextUrl.pathname.startsWith('/speakers') ||
-                         request.nextUrl.pathname.startsWith('/settings');
+                         request.nextUrl.pathname.startsWith('/settings') ||
+                         request.nextUrl.pathname.startsWith('/users');
 
   if (!user && isProtectedPath) {
     const url = request.nextUrl.clone();
