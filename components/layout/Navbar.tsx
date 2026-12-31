@@ -55,9 +55,9 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-xs">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div className="max-w-7xl mx-auto px-1.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-2">
         {/* Logo Section */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="hidden sm:flex items-center gap-3 shrink-0">
           <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center shadow-md shadow-orange-500/20">
             <Radio className="text-white" size={18} />
           </div>
@@ -72,21 +72,21 @@ export default function Navbar() {
         </div>
 
         {/* Navigation Tabs (Unified for Mobile & Desktop) */}
-        <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60">
+        <div className="flex min-w-0 overflow-x-auto items-center gap-0.5 sm:gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60">
           {navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-1.5 px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-xs md:text-sm font-semibold transition-all ${
+                className={`flex shrink-0 items-center gap-1.5 px-1.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-xs md:text-sm font-semibold transition-all ${
                   isActive
                     ? 'bg-white text-orange-600 shadow-xs'
                     : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                <Icon size={14} className="shrink-0" />
+                <Icon size={14} className="hidden sm:block shrink-0" />
                 {item.shortName ? (
                   <>
                     <span className="hidden md:inline">{item.name}</span>

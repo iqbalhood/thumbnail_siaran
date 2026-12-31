@@ -1086,7 +1086,7 @@ export default function GeneratorPage() {
 
   return (
     <main className="mx-auto max-w-[1440px] px-2.5 sm:px-6 py-3 sm:py-6">
-      <div className="grid lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         
         {/* LEFT PANEL: Ergonomic & Structured Editor */}
         <div className="lg:col-span-5 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/40 lg:overflow-hidden flex flex-col lg:max-h-[calc(100vh-5.5rem)] lg:sticky lg:top-20">
@@ -1097,9 +1097,10 @@ export default function GeneratorPage() {
               <div className="min-w-0">
                 <h1 className="text-sm sm:text-lg font-bold text-slate-900 flex items-center gap-1.5 sm:gap-2">
                   <Sparkles size={17} className="text-orange-500 shrink-0" />
-                  <span className="truncate">Panel Editor Thumbnail & Poster</span>
+                  <span className="sm:hidden">Editor</span>
+                  <span className="hidden sm:inline truncate">Panel Editor Thumbnail & Poster</span>
                 </h1>
-                <p className="text-[11px] sm:text-xs text-slate-500 truncate">
+                <p className="text-[11px] sm:text-xs text-slate-500 break-words">
                   Acara aktif: <strong className="text-orange-600">{activeDialogName}</strong> ({selectedProgram})
                 </p>
               </div>
@@ -1686,7 +1687,7 @@ export default function GeneratorPage() {
 
                     {/* C. Pilih Narasumber (1-5) */}
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <label className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
                           <UserCircle2 size={14} className="text-orange-500" />
                           Jumlah & Data Narasumber
